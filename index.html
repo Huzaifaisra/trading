@@ -1,0 +1,1073 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Strategy Testing App</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card-bg: #020617;
+      --text: #e5e7eb;
+      --muted: #9ca3af;
+      --border: #1f2937;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #ef4444;
+      --input-bg: #020617;
+      --table-header: #111827;
+    }
+
+    body.light {
+      --bg: #f3f4f6;
+      --card-bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #10b981;
+      --accent-hover: #059669;
+      --danger: #dc2626;
+      --input-bg: #ffffff;
+      --table-header: #e5e7eb;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top, #1e293b 0, var(--bg) 40%);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+    .container {
+      background: var(--card-bg);
+      margin: 16px;
+      padding: 16px 18px 90px; /* bottom padding for fixed menu */
+      max-width: 950px;
+      width: 100%;
+      border-radius: 18px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.35);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-height: calc(100vh - 32px);
+      position: relative;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: 22px;
+      letter-spacing: 0.03em;
+    }
+
+    .app-subtitle {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-left {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: rgba(15,118,110,0.14);
+      color: #6ee7b7;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .pill-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 999px;
+      background: #22c55e;
+      box-shadow: 0 0 8px rgba(34,197,94,0.9);
+    }
+
+    .toggle-theme {
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: rgba(15,23,42,0.5);
+      cursor: pointer;
+      font-size: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text);
+    }
+
+    .toggle-theme span {
+      font-size: 16px;
+    }
+
+    .section-title {
+      font-weight: 600;
+      margin: 18px 0 10px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      font-size: 13px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.08em;
+    }
+
+    .form-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .form-group {
+      margin-bottom: 10px;
+      flex: 1;
+      min-width: 160px;
+    }
+
+    label {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      font-size: 12px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .label-main {
+      color: var(--text);
+      font-weight: 500;
+      font-size: 12px;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    input[type="number"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      font-size: 13px;
+      outline: none;
+      background: var(--input-bg);
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      border-color: #3b82f6;
+      box-shadow: 0 0 0 1px rgba(59,130,246,0.4);
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 60px;
+    }
+
+    .radio-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .radio-group label {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .btn {
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.1s ease;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      color: #ffffff;
+      flex: 1;
+      box-shadow: 0 8px 18px rgba(16,185,129,0.4);
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 10px 20px rgba(16,185,129,0.5);
+      background: linear-gradient(135deg, #16a34a, #0d9488);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+    }
+
+    .btn-secondary:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .result {
+      margin-top: 12px;
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(16,185,129,0.1);
+      border: 1px solid rgba(16,185,129,0.6);
+      font-size: 13px;
+    }
+
+    .result strong {
+      color: #6ee7b7;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 6px;
+    }
+
+    .history-header h2 {
+      margin: 0;
+      font-size: 16px;
+    }
+
+    .history-note {
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .history-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+
+    .history-summary {
+      display: flex;
+      gap: 12px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .summary-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-top: 4px;
+      background: radial-gradient(circle at top left, rgba(148,163,184,0.07), transparent 45%);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      min-width: 1050px;
+    }
+
+    thead {
+      background: var(--table-header);
+    }
+
+    th, td {
+      padding: 6px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      white-space: nowrap;
+    }
+
+    th {
+      font-weight: 600;
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    tbody tr:nth-child(even) {
+      background: rgba(148,163,184,0.08);
+    }
+
+    .empty-state {
+      font-size: 12px;
+      color: var(--muted);
+      padding: 8px 0 0;
+    }
+
+    .cell-profit {
+      color: #4ade80;
+      font-weight: 600;
+    }
+
+    .cell-loss {
+      color: #f97373;
+      font-weight: 600;
+    }
+
+    .table-btn {
+      padding: 4px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      border: 1px solid var(--border);
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      margin-right: 4px;
+    }
+
+    .table-btn-edit {
+      border-color: rgba(59,130,246,0.7);
+      color: #60a5fa;
+    }
+
+    .table-btn-edit:hover {
+      background: rgba(37,99,235,0.15);
+    }
+
+    .table-btn-delete {
+      border-color: rgba(239,68,68,0.7);
+      color: #fca5a5;
+    }
+
+    .table-btn-delete:hover {
+      background: rgba(248,113,113,0.15);
+    }
+
+    /* Bottom menu fixed */
+    .bottom-menu-wrapper {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 8px 12px;
+      background: linear-gradient(to top, rgba(15,23,42,0.96), rgba(15,23,42,0.6));
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(148,163,184,0.4);
+      z-index: 50;
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-menu {
+      width: 100%;
+      max-width: 950px;
+      display: flex;
+      gap: 8px;
+    }
+
+    .tab-btn {
+      flex: 1;
+      text-align: center;
+      padding: 9px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(148,163,184,0.6);
+      background: rgba(15,23,42,0.7);
+      cursor: pointer;
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn span.icon {
+      font-size: 15px;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #22c55e, #14b8a6);
+      color: #ffffff;
+      border-color: transparent;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(16,185,129,0.55);
+    }
+
+    .section-hidden {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        margin: 8px;
+        padding: 12px 12px 80px;
+        min-height: calc(100vh - 16px);
+      }
+
+      h1 {
+        font-size: 18px;
+      }
+
+      .toggle-theme {
+        font-size: 11px;
+        padding: 5px 8px;
+      }
+
+      .form-group {
+        min-width: 100%;
+      }
+
+      .btn-row {
+        flex-direction: column;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+      }
+
+      table {
+        font-size: 11px;
+      }
+    }
+  </style>
+</head>
+<body class="dark">
+  <div class="container">
+    <div class="header">
+      <div class="header-left">
+        <div class="pill">
+          <span class="pill-dot"></span>
+          Trade Journal · Beta
+        </div>
+        <div class="app-subtitle">Log, review, and export your strategy tests.</div>
+      </div>
+      <button id="themeToggle" class="toggle-theme">
+        <span id="themeIcon">🌙</span>
+        <span id="themeLabel">Dark</span>
+      </button>
+    </div>
+
+    <!-- FORM SECTION -->
+    <div id="formSection">
+      <form id="tradeForm">
+        <input type="hidden" id="editId" />
+
+        <!-- Basic Info -->
+        <div class="section-title">Basic Information</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><span class="label-main">Date</span></label>
+            <input type="date" id="tradeDate" required />
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Time</span></label>
+            <input type="time" id="tradeTime" required />
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Pair</span></label>
+            <input type="text" id="pair" placeholder="e.g. XAUUSD, EURUSD" required />
+          </div>
+        </div>
+
+        <!-- Strategy & Time Frame -->
+        <div class="section-title">Strategy & Time Frame</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><span class="label-main">Strategy Name</span></label>
+            <input type="text" id="strategy" placeholder="Apni strategy ka naam" required />
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Time Frame</span></label>
+            <select id="timeframe" required>
+              <option value="">Select TF</option>
+              <option value="M1">M1</option>
+              <option value="M5">M5</option>
+              <option value="M15">M15</option>
+              <option value="M30">M30</option>
+              <option value="H1">H1</option>
+              <option value="H4">H4</option>
+              <option value="D1">D1</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Direction & Lot -->
+        <div class="section-title">Direction & Lot</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><span class="label-main">Direction</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="direction" value="Buy" required /> Buy</label>
+              <label><input type="radio" name="direction" value="Sell" /> Sell</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Lot Size</span></label>
+            <input type="number" step="0.01" id="lotSize" placeholder="e.g. 0.10" required />
+          </div>
+        </div>
+
+        <!-- Entry Details -->
+        <div class="section-title">Entry Details</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><span class="label-main">Entry Price</span></label>
+            <input type="number" step="0.0001" id="entryPrice" required />
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Take Profit (TP)</span></label>
+            <input type="number" step="0.0001" id="tp" required />
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Stop Loss (SL)</span></label>
+            <input type="number" step="0.0001" id="sl" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label><span class="label-main">Entry Reason</span></label>
+          <textarea id="entryReason" placeholder="Entry lene ki wajah / confluences" required></textarea>
+        </div>
+
+        <!-- Result -->
+        <div class="section-title">Result</div>
+        <div class="form-row">
+          <div class="form-group">
+            <label><span class="label-main">Profit ya Loss?</span></label>
+            <div class="radio-group">
+              <label><input type="radio" name="result" value="Profit" required /> Profit</label>
+              <label><input type="radio" name="result" value="Loss" /> Loss</label>
+            </div>
+          </div>
+          <div class="form-group">
+            <label><span class="label-main">Percent P/L (%)</span></label>
+            <input
+              type="number"
+              step="0.01"
+              id="percentResult"
+              placeholder="e.g. 2.5 (profit) ya -1.0 (loss)"
+            />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label><span class="label-main">Reason Profit/Loss</span></label>
+          <textarea
+            id="plReason"
+            placeholder="Trade profit ya loss kyu hua? mistake, news, trend, etc."
+          ></textarea>
+        </div>
+
+        <!-- Buttons -->
+        <div class="btn-row">
+          <button type="submit" class="btn btn-primary" id="submitBtn">Save Trade</button>
+          <button type="button" id="clearForm" class="btn btn-secondary">Clear Form</button>
+        </div>
+      </form>
+
+      <div id="resultBox" class="result" style="display:none;"></div>
+    </div>
+
+    <!-- HISTORY SECTION -->
+    <div id="historySection" class="section-hidden">
+      <div class="history-header">
+        <div>
+          <h2>Trade History</h2>
+          <div class="history-note">
+            Saari trades localStorage mein save hoti rahengi (sirf iss browser mein).
+          </div>
+          <div class="history-summary" id="historySummary"></div>
+        </div>
+        <div class="history-actions">
+          <button type="button" id="exportPdf" class="btn btn-secondary">Export PDF</button>
+          <button type="button" id="clearHistory" class="btn btn-secondary">Clear All</button>
+        </div>
+      </div>
+
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Date</th>
+              <th>Time</th>
+              <th>Pair</th>
+              <th>TF</th>
+              <th>Dir</th>
+              <th>Lot</th>
+              <th>Entry</th>
+              <th>TP</th>
+              <th>SL</th>
+              <th>Result</th>
+              <th>% P/L</th>
+              <th>Strategy</th>
+              <th>Entry Reason</th>
+              <th>P/L Reason</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="historyBody"></tbody>
+        </table>
+      </div>
+      <div id="emptyState" class="empty-state" style="display:none;">
+        Abhi koi trade save nahi hai. Pehle upar form se aik trade save karo.
+      </div>
+    </div>
+  </div>
+
+  <!-- FIXED BOTTOM MENU -->
+  <div class="bottom-menu-wrapper">
+    <div class="bottom-menu">
+      <button class="tab-btn active" id="tabForm">
+        <span class="icon">📝</span>
+        <span>New Trade</span>
+      </button>
+      <button class="tab-btn" id="tabHistory">
+        <span class="icon">📊</span>
+        <span>History</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- jsPDF + autoTable -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.8.0/jspdf.plugin.autotable.min.js"></script>
+
+  <script>
+    const STORAGE_KEY = "tradeJournalV4";
+    const THEME_KEY = "tradeJournalTheme";
+
+    const form = document.getElementById("tradeForm");
+    const resultBox = document.getElementById("resultBox");
+    const historyBody = document.getElementById("historyBody");
+    const emptyState = document.getElementById("emptyState");
+    const clearFormBtn = document.getElementById("clearForm");
+    const exportPdfBtn = document.getElementById("exportPdf");
+    const clearHistoryBtn = document.getElementById("clearHistory");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeIcon = document.getElementById("themeIcon");
+    const themeLabel = document.getElementById("themeLabel");
+    const submitBtn = document.getElementById("submitBtn");
+    const editIdInput = document.getElementById("editId");
+    const historySummary = document.getElementById("historySummary");
+
+    const formSection = document.getElementById("formSection");
+    const historySection = document.getElementById("historySection");
+    const tabForm = document.getElementById("tabForm");
+    const tabHistory = document.getElementById("tabHistory");
+
+    // ---------- TABS ----------
+    function showSection(which) {
+      if (which === "form") {
+        formSection.classList.remove("section-hidden");
+        historySection.classList.add("section-hidden");
+        tabForm.classList.add("active");
+        tabHistory.classList.remove("active");
+      } else {
+        formSection.classList.add("section-hidden");
+        historySection.classList.remove("section-hidden");
+        tabHistory.classList.add("active");
+        tabForm.classList.remove("active");
+      }
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    tabForm.addEventListener("click", () => showSection("form"));
+    tabHistory.addEventListener("click", () => showSection("history"));
+
+    // ---------- THEME ----------
+    function applyTheme(theme) {
+      if (theme === "light") {
+        document.body.classList.add("light");
+        document.body.classList.remove("dark");
+        themeIcon.textContent = "🌞";
+        themeLabel.textContent = "Light";
+      } else {
+        document.body.classList.add("dark");
+        document.body.classList.remove("light");
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+      }
+    }
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || "dark";
+      applyTheme(saved);
+    }
+
+    themeToggle.addEventListener("click", () => {
+      const isDark = document.body.classList.contains("dark");
+      const next = isDark ? "light" : "dark";
+      localStorage.setItem(THEME_KEY, next);
+      applyTheme(next);
+    });
+
+    // ---------- STORAGE ----------
+    function loadTrades() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return [];
+        return JSON.parse(raw);
+      } catch (e) {
+        console.error("Error reading storage", e);
+        return [];
+      }
+    }
+
+    function saveTrades(trades) {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(trades));
+    }
+
+    // ---------- SUMMARY (screen + PDF ke liye helpful) ----------
+    function getStats() {
+      const trades = loadTrades();
+      const total = trades.length;
+      const wins = trades.filter(t => t.result === "Profit").length;
+      const losses = trades.filter(t => t.result === "Loss").length;
+      const winRate = total ? ((wins / total) * 100).toFixed(1) : "0.0";
+      return { trades, total, wins, losses, winRate };
+    }
+
+    function updateSummary() {
+      const { total, wins, losses, winRate } = getStats();
+      if (!total) {
+        historySummary.textContent = "";
+        return;
+      }
+      historySummary.innerHTML = `
+        <div class="summary-pill">Total: <strong>${total}</strong></div>
+        <div class="summary-pill">Wins: <strong>${wins}</strong></div>
+        <div class="summary-pill">Losses: <strong>${losses}</strong></div>
+        <div class="summary-pill">Win rate: <strong>${winRate}%</strong></div>
+      `;
+    }
+
+    // ---------- RENDER HISTORY ----------
+    function renderHistory() {
+      const trades = loadTrades();
+      historyBody.innerHTML = "";
+
+      if (!trades.length) {
+        emptyState.style.display = "block";
+        updateSummary();
+        return;
+      } else {
+        emptyState.style.display = "none";
+      }
+
+      trades.forEach((t, index) => {
+        const tr = document.createElement("tr");
+
+        const cells = [
+          index + 1,
+          t.date || "",
+          t.time || "",
+          t.pair || "",
+          t.timeframe || "",
+          t.direction || "",
+          t.lotSize || "",
+          t.entryPrice || "",
+          t.tp || "",
+          t.sl || "",
+          t.result || "",
+          t.percent != null && t.percent !== "" ? t.percent + " %" : "",
+          t.strategy || "",
+          t.entryReason || "",
+          t.plReason || ""
+        ];
+
+        cells.forEach((val, i) => {
+          const td = document.createElement("td");
+          td.textContent = val;
+          if (i === 10) { // Result column index
+            if (val === "Profit") td.classList.add("cell-profit");
+            if (val === "Loss") td.classList.add("cell-loss");
+          }
+          tr.appendChild(td);
+        });
+
+        // Actions column
+        const actionsTd = document.createElement("td");
+        const editBtn = document.createElement("button");
+        editBtn.textContent = "Edit";
+        editBtn.className = "table-btn table-btn-edit";
+        editBtn.dataset.id = t.id;
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.textContent = "Delete";
+        deleteBtn.className = "table-btn table-btn-delete";
+        deleteBtn.dataset.id = t.id;
+
+        actionsTd.appendChild(editBtn);
+        actionsTd.appendChild(deleteBtn);
+        tr.appendChild(actionsTd);
+
+        historyBody.appendChild(tr);
+      });
+
+      updateSummary();
+    }
+
+    // ---------- FORM SUBMIT (CREATE / UPDATE) ----------
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+
+      const date = document.getElementById("tradeDate").value;
+      const time = document.getElementById("tradeTime").value;
+      const pair = document.getElementById("pair").value.trim();
+      const strategy = document.getElementById("strategy").value.trim();
+      const timeframe = document.getElementById("timeframe").value;
+      const directionEl = document.querySelector('input[name="direction"]:checked');
+      const direction = directionEl ? directionEl.value : "";
+      const lotSize = document.getElementById("lotSize").value;
+      const entryPrice = document.getElementById("entryPrice").value;
+      const tp = document.getElementById("tp").value;
+      const sl = document.getElementById("sl").value;
+      const entryReason = document.getElementById("entryReason").value.trim();
+      const resultEl = document.querySelector('input[name="result"]:checked');
+      const result = resultEl ? resultEl.value : "";
+      const percent = document.getElementById("percentResult").value;
+      const plReason = document.getElementById("plReason").value.trim();
+      const editId = editIdInput.value;
+
+      const trade = {
+        id: editId ? Number(editId) : Date.now(),
+        date,
+        time,
+        pair,
+        strategy,
+        timeframe,
+        direction,
+        lotSize,
+        entryPrice,
+        tp,
+        sl,
+        entryReason,
+        result,
+        percent,
+        plReason
+      };
+
+      const trades = loadTrades();
+
+      if (editId) {
+        const idx = trades.findIndex(t => t.id === Number(editId));
+        if (idx !== -1) {
+          trades[idx] = trade;
+        } else {
+          trades.push(trade);
+        }
+        submitBtn.textContent = "Save Trade";
+      } else {
+        trades.push(trade);
+      }
+
+      saveTrades(trades);
+      renderHistory();
+
+      resultBox.style.display = "block";
+      resultBox.innerHTML =
+        `<strong>${editId ? "Updated" : "Saved"}:</strong> ${pair} | ${strategy} | ${timeframe} | ${direction} | Lot: ${lotSize} | Result: ${result} | %: ${percent || "N/A"}`;
+
+      form.reset();
+      editIdInput.value = "";
+    });
+
+    // ---------- CLEAR FORM ----------
+    clearFormBtn.addEventListener("click", () => {
+      form.reset();
+      editIdInput.value = "";
+      submitBtn.textContent = "Save Trade";
+      resultBox.style.display = "none";
+    });
+
+    // ---------- HISTORY CLICK (EDIT / DELETE) ----------
+    historyBody.addEventListener("click", (e) => {
+      const btn = e.target.closest("button");
+      if (!btn) return;
+
+      const id = Number(btn.dataset.id);
+      if (!id) return;
+
+      const trades = loadTrades();
+      const idx = trades.findIndex(t => t.id === id);
+      if (idx === -1) return;
+      const trade = trades[idx];
+
+      if (btn.classList.contains("table-btn-delete")) {
+        if (!confirm("Ye trade delete karna hai?")) return;
+        trades.splice(idx, 1);
+        saveTrades(trades);
+        renderHistory();
+        return;
+      }
+
+      if (btn.classList.contains("table-btn-edit")) {
+        // Load into form
+        document.getElementById("tradeDate").value = trade.date || "";
+        document.getElementById("tradeTime").value = trade.time || "";
+        document.getElementById("pair").value = trade.pair || "";
+        document.getElementById("strategy").value = trade.strategy || "";
+        document.getElementById("timeframe").value = trade.timeframe || "";
+        document.getElementById("lotSize").value = trade.lotSize || "";
+        document.getElementById("entryPrice").value = trade.entryPrice || "";
+        document.getElementById("tp").value = trade.tp || "";
+        document.getElementById("sl").value = trade.sl || "";
+        document.getElementById("entryReason").value = trade.entryReason || "";
+        document.getElementById("percentResult").value = trade.percent || "";
+        document.getElementById("plReason").value = trade.plReason || "";
+
+        if (trade.direction === "Buy" || trade.direction === "Sell") {
+          const dirInput = document.querySelector(
+            'input[name="direction"][value="' + trade.direction + '"]'
+          );
+          if (dirInput) dirInput.checked = true;
+        }
+
+        if (trade.result === "Profit" || trade.result === "Loss") {
+          const resInput = document.querySelector(
+            'input[name="result"][value="' + trade.result + '"]'
+          );
+          if (resInput) resInput.checked = true;
+        }
+
+        editIdInput.value = trade.id;
+        submitBtn.textContent = "Update Trade";
+        showSection("form");
+      }
+    });
+
+    // ---------- EXPORT PDF (with Win Rate in PDF) ----------
+    exportPdfBtn.addEventListener("click", () => {
+      const { trades, total, wins, losses, winRate } = getStats();
+      if (!trades.length) {
+        alert("Export ke liye koi trade nahi hai.");
+        return;
+      }
+
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF("l", "pt", "a4");
+
+      doc.setFontSize(14);
+      doc.text("Trade History", 40, 30);
+
+      // Stats line in PDF
+      doc.setFontSize(11);
+      doc.text(
+        `Total: ${total} | Wins: ${wins} | Losses: ${losses} | Win rate: ${winRate}%`,
+        40,
+        48
+      );
+
+      const head = [[
+        "#",
+        "Date",
+        "Time",
+        "Pair",
+        "TF",
+        "Dir",
+        "Lot",
+        "Entry",
+        "TP",
+        "SL",
+        "Result",
+        "% P/L",
+        "Strategy",
+        "Entry Reason",
+        "P/L Reason"
+      ]];
+
+      const body = trades.map((t, index) => [
+        index + 1,
+        t.date || "",
+        t.time || "",
+        t.pair || "",
+        t.timeframe || "",
+        t.direction || "",
+        t.lotSize || "",
+        t.entryPrice || "",
+        t.tp || "",
+        t.sl || "",
+        t.result || "",
+        t.percent != null && t.percent !== "" ? t.percent + " %" : "",
+        t.strategy || "",
+        t.entryReason || "",
+        t.plReason || ""
+      ]);
+
+      doc.autoTable({
+        startY: 60,
+        head,
+        body,
+        styles: { fontSize: 8, cellWidth: "wrap" },
+        headStyles: { fillColor: [16, 185, 129] },
+        theme: "grid",
+        margin: { left: 20, right: 20 }
+      });
+
+      doc.save("trade_history.pdf");
+    });
+
+    // ---------- CLEAR HISTORY ----------
+    clearHistoryBtn.addEventListener("click", () => {
+      if (!confirm("Puri history delete karni hai? Ye action wapas nahi ho sakta.")) return;
+      localStorage.removeItem(STORAGE_KEY);
+      historyBody.innerHTML = "";
+      emptyState.style.display = "block";
+      updateSummary();
+    });
+
+    // ---------- INIT ----------
+    initTheme();
+    renderHistory();
+    showSection("form");
+  </script>
+</body>
+</html>
